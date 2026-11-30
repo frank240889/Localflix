@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.darkyellowstudios.localflix.model.AppError
 import com.darkyellowstudios.localflix.ui.theme.IndustrialBlack
 import com.darkyellowstudios.localflix.ui.theme.IndustrialLead
@@ -28,6 +30,11 @@ import com.darkyellowstudios.localflix.ui.theme.IndustrialSlate
 import com.darkyellowstudios.localflix.ui.theme.IndustrialWhite
 import com.darkyellowstudios.localflix.ui.theme.IndustrialYellow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** What a screen that loads data is showing. */
 sealed interface UiState<out T> {
@@ -47,14 +54,53 @@ suspend fun <T> loadState(block: suspend () -> T): UiState<T> = try {
     UiState.Error(AppError.Unknown(e))
 }
 
-/** Shows a spinner, the error screen with Retry, or [content], depending on [state]. */
+/**
+ * Holds one screen's [UiState] across recomposition and rotation. With [load] it starts
+ * loading at once (Home, Details); without it the state stays null until [run] (Login).
+ */
+class StateViewModel<T>(load: (suspend () -> T)? = null) : ViewModel() {
+    private val mutableState = MutableStateFlow<UiState<T>?>(null)
+    val state: StateFlow<UiState<T>?> = mutableState.asStateFlow()
+    private var last = load
+    private var job: Job? = null
+
+    init {
+        retry()
+    }
+
+    /** Runs [block], replacing one still running, and keeps it for [retry]. */
+    fun run(block: suspend () -> T) {
+        last = block
+        retry()
+    }
+
+    fun retry() {
+        val block = last ?: return
+        job?.cancel()
+        job = viewModelScope.launch {
+            mutableState.value = UiState.Loading
+            mutableState.value = loadState(block)
+        }
+    }
+}
+
+/**
+ * Shows a spinner (also before anything started), the error screen with Retry and an
+ * optional second way out, or [content], depending on [state].
+ */
 @Composable
-fun <T> StateContent(state: UiState<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
+fun <T> StateContent(
+    state: UiState<T>?,
+    onRetry: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: () -> Unit = {},
+    content: @Composable (T) -> Unit,
+) {
     when (state) {
-        UiState.Loading -> Box(Modifier.fillMaxSize().background(IndustrialObsidian), Alignment.Center) {
+        null, UiState.Loading -> Box(Modifier.fillMaxSize().background(IndustrialObsidian), Alignment.Center) {
             CircularProgressIndicator(color = IndustrialYellow)
         }
-        is UiState.Error -> ErrorScreen(state.error, onRetry)
+        is UiState.Error -> ErrorScreen(state.error, onRetry, secondaryLabel, onSecondary)
         is UiState.Content -> content(state.data)
     }
 }

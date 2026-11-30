@@ -2,14 +2,22 @@ package com.darkyellowstudios.localflix.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.darkyellowstudios.localflix.data.remote.ServerDiscovery
 import com.darkyellowstudios.localflix.data.repo.AuthRepository
-import com.darkyellowstudios.localflix.data.sample.SampleMovies
+import com.darkyellowstudios.localflix.data.sample.SampleData
 import com.darkyellowstudios.localflix.model.AppError
+import com.darkyellowstudios.localflix.model.Movie
+import com.darkyellowstudios.localflix.model.UserProfile
+import com.darkyellowstudios.localflix.ui.components.StateContent
+import com.darkyellowstudios.localflix.ui.components.StateViewModel
+import com.darkyellowstudios.localflix.ui.components.UiState
 import com.darkyellowstudios.localflix.ui.components.userMessage
 import com.darkyellowstudios.localflix.ui.screens.LibraryScreen
 import com.darkyellowstudios.localflix.ui.screens.LoginScreen
@@ -46,29 +54,40 @@ fun AppNavHost() {
             )
         }
         composable<Route.Login> {
-            LoginScreen(
-                onLoginSuccess = {
-                    navController.navigate(Route.Profiles()) {
-                        popUpTo<Route.Login> { inclusive = true }
-                    }
-                },
-            )
+            val vm = viewModel { StateViewModel<Unit>() }
+            val state by vm.state.collectAsState()
+            LaunchedEffect(state) {
+                if (state is UiState.Content) {
+                    navController.navigate(Route.Profiles()) { popUpTo<Route.Login> { inclusive = true } }
+                }
+            }
+            // TODO(Phase 2): AuthRepository.login with the server URL
+            LoginScreen(state = state, onSubmit = { _, user, password -> vm.run { SampleData.signIn(user, password) } })
         }
         composable<Route.Profiles> { entry ->
-            ProfileScreen(
-                onProfileSelected = { navController.navigate(Route.Home) },
-                notice = AppError.Unauthorized().userMessage().second
-                    .takeIf { entry.toRoute<Route.Profiles>().sessionExpired },
-            )
+            val vm = viewModel { StateViewModel<List<UserProfile>> { SampleData.profiles() } }
+            val state by vm.state.collectAsState()
+            StateContent(state, vm::retry) { profiles ->
+                ProfileScreen(
+                    profiles = profiles,
+                    onProfileSelected = { navController.navigate(Route.Home) },
+                    notice = AppError.Unauthorized().userMessage().second
+                        .takeIf { entry.toRoute<Route.Profiles>().sessionExpired },
+                )
+            }
         }
         composable<Route.Home> {
-            LibraryScreen(
-                onMovieSelected = { movie -> navController.navigate(Route.Details(movie.id)) },
-            )
+            val vm = viewModel { StateViewModel<List<Movie>> { SampleData.movies() } }
+            val state by vm.state.collectAsState()
+            StateContent(state, vm::retry) { movies ->
+                LibraryScreen(movies, onMovieSelected = { movie -> navController.navigate(Route.Details(movie.id)) })
+            }
         }
         composable<Route.Details> { entry ->
-            val movie = SampleMovies.byId(entry.toRoute<Route.Details>().movieId)
-            if (movie != null) {
+            val movieId = entry.toRoute<Route.Details>().movieId
+            val vm = viewModel { StateViewModel<Movie> { SampleData.movie(movieId) } }
+            val state by vm.state.collectAsState()
+            StateContent(state, vm::retry, secondaryLabel = "Back", onSecondary = { navController.popBackStack() }) { movie ->
                 PlayerScreen(movie = movie, onBack = { navController.popBackStack() })
             }
         }

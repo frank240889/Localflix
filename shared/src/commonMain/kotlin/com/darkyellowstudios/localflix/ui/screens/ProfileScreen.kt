@@ -27,16 +27,10 @@ import com.darkyellowstudios.localflix.ui.theme.IndustrialYellow
 
 @Composable
 fun ProfileScreen(
+    profiles: List<UserProfile>,
     onProfileSelected: (UserProfile) -> Unit,
     notice: String? = null,
 ) {
-    val profiles = listOf(
-        UserProfile("1", "Dad", ""),
-        UserProfile("2", "Mom", ""),
-        UserProfile("3", "Kids", ""),
-        UserProfile("4", "Add Profile", "", isAddProfile = true)
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
