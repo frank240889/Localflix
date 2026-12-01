@@ -24,20 +24,18 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.darkyellowstudios.localflix.data.sample.SampleMovies
 import com.darkyellowstudios.localflix.model.Movie
 import com.darkyellowstudios.localflix.ui.theme.*
 
 @Composable
 fun LibraryScreen(
+    movies: List<Movie>,
     onMovieSelected: (Movie) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var isSearchFocused by remember { mutableStateOf(false) }
     val genres = listOf("ALL MOVIES", "ACTION", "SCI-FI", "THRILLER", "DRAMA")
     var selectedGenre by remember { mutableStateOf("ALL MOVIES") }
-
-    val movies = SampleMovies.movies
 
     Column(
         modifier = Modifier

@@ -18,16 +18,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.darkyellowstudios.localflix.ui.components.UiState
+import com.darkyellowstudios.localflix.ui.components.userMessage
 import com.darkyellowstudios.localflix.ui.theme.*
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess: () -> Unit
+    state: UiState<Unit>?,
+    onSubmit: (serverUrl: String, username: String, password: String) -> Unit,
 ) {
     var serverUrl by remember { mutableStateOf("http://") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
+    val isLoading = state == UiState.Loading
 
     Column(
         modifier = Modifier
@@ -74,15 +77,20 @@ fun LoginScreen(
             isPassword = true
         )
 
+        if (state is UiState.Error) {
+            val (title, message) = state.error.userMessage()
+            Text(
+                text = "$title. $message",
+                style = MaterialTheme.typography.bodyMedium,
+                color = IndustrialYellow,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            )
+        }
+
         Spacer(modifier = Modifier.height(40.dp))
 
         Button(
-            onClick = {
-                isLoading = true
-                // TODO(Phase 2): sign in through AuthRepository.login
-                // For now, go straight to the next screen
-                onLoginSuccess()
-            },
+            onClick = { onSubmit(serverUrl, username, password) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
