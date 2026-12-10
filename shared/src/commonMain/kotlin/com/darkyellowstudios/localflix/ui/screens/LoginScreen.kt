@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 import com.darkyellowstudios.localflix.ui.components.UiState
 import com.darkyellowstudios.localflix.ui.components.userMessage
 import com.darkyellowstudios.localflix.ui.theme.*
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.model.AppError
 
 @Composable
 fun LoginScreen(
@@ -177,5 +179,28 @@ fun IndustrialTextField(
                     .onFocusChanged { isFocused = it.isFocused }
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun LoginScreenPreview() = IndustrialCinemaTheme { LoginScreen(state = null, onSubmit = { _, _, _ -> }) }
+
+@Preview
+@Composable
+private fun LoginScreenSigningInPreview() = IndustrialCinemaTheme { LoginScreen(state = UiState.Loading, onSubmit = { _, _, _ -> }) }
+
+@Preview
+@Composable
+private fun LoginScreenErrorPreview() = IndustrialCinemaTheme {
+    LoginScreen(state = UiState.Error(AppError.WrongCredentials()), onSubmit = { _, _, _ -> })
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D)
+@Composable
+private fun IndustrialTextFieldPreview() = IndustrialCinemaTheme {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        IndustrialTextField(value = "", onValueChange = {}, label = "SERVER URL", placeholder = "http://192.168.1.100:8096")
+        IndustrialTextField(value = "secret", onValueChange = {}, label = "PASSWORD", isPassword = true)
     }
 }

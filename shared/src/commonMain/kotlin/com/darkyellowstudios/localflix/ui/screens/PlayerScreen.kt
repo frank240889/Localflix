@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import com.darkyellowstudios.localflix.model.CastMember
 import com.darkyellowstudios.localflix.model.Movie
 import com.darkyellowstudios.localflix.ui.theme.*
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.data.sample.SampleData
 
 @Composable
 fun PlayerScreen(
@@ -239,5 +241,18 @@ fun CastCard(cast: CastMember) {
             Text(cast.name, style = MaterialTheme.typography.labelMedium, color = IndustrialWhite)
             Text(cast.role, style = MaterialTheme.typography.labelSmall, color = IndustrialSlate)
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PlayerScreenPreview() = IndustrialCinemaTheme { PlayerScreen(SampleData.movieList.first(), onBack = {}) }
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D)
+@Composable
+private fun ActionButtonAndCastCardPreview() = IndustrialCinemaTheme {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ActionButton("MY LIST", Icons.Default.Add)
+        CastCard(CastMember("Matthew M.", "Cooper", ""))
     }
 }

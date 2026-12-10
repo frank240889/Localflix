@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darkyellowstudios.localflix.model.Movie
 import com.darkyellowstudios.localflix.ui.theme.*
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.data.sample.SampleData
 
 @Composable
 fun LibraryScreen(
@@ -179,4 +181,14 @@ fun MovieCard(movie: Movie, onClick: () -> Unit) {
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun LibraryScreenPreview() = IndustrialCinemaTheme { LibraryScreen(SampleData.movieList, onMovieSelected = {}) }
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D, widthDp = 180)
+@Composable
+private fun MovieCardPreview() = IndustrialCinemaTheme {
+    Box(Modifier.padding(16.dp)) { MovieCard(SampleData.movieList.first(), onClick = {}) }
 }

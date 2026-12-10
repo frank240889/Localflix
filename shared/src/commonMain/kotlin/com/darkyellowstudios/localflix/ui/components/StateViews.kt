@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.ui.theme.IndustrialCinemaTheme
 
 /** What a screen that loads data is showing. */
 sealed interface UiState<out T> {
@@ -155,4 +157,23 @@ fun AppError.userMessage(): Pair<String, String> = when (this) {
     is AppError.ServerError -> "Server problem" to "The server returned an error ($status). Try again later."
     is AppError.PlaybackFailed -> "Can't play this title" to "Try again, or pick something else."
     is AppError.Unknown -> "Something went wrong" to "Try again. If it keeps happening, restart the app."
+}
+
+@Preview
+@Composable
+private fun StateContentLoadingPreview() = IndustrialCinemaTheme { StateContent<Unit>(UiState.Loading, onRetry = {}) {} }
+
+@Preview
+@Composable
+private fun ErrorScreenPreview() = IndustrialCinemaTheme {
+    ErrorScreen(AppError.ServerUnreachable(), onRetry = {}, secondaryLabel = "Back")
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D)
+@Composable
+private fun RetryBannerPreview() = IndustrialCinemaTheme {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RetryBanner("No network. Reconnecting…")
+        RetryBanner("Couldn't load this row.", onRetry = {})
+    }
 }
