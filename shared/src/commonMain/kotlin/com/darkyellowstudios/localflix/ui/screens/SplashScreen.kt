@@ -12,6 +12,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.darkyellowstudios.localflix.ui.theme.IndustrialObsidian
 import com.darkyellowstudios.localflix.ui.theme.IndustrialYellow
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.ui.theme.IndustrialCinemaTheme
 
 @Composable
 fun SplashScreen(onReady: suspend () -> Unit) {
@@ -30,3 +32,7 @@ fun SplashScreen(onReady: suspend () -> Unit) {
         )
     }
 }
+
+@Preview
+@Composable
+private fun SplashScreenPreview() = IndustrialCinemaTheme { SplashScreen(onReady = {}) }

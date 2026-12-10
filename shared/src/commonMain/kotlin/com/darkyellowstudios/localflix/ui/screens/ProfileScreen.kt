@@ -24,6 +24,11 @@ import com.darkyellowstudios.localflix.model.UserProfile
 import com.darkyellowstudios.localflix.ui.theme.IndustrialBlack
 import com.darkyellowstudios.localflix.ui.theme.IndustrialLead
 import com.darkyellowstudios.localflix.ui.theme.IndustrialYellow
+import androidx.compose.ui.tooling.preview.Preview
+import com.darkyellowstudios.localflix.ui.theme.IndustrialCinemaTheme
+import com.darkyellowstudios.localflix.data.sample.SampleData
+import com.darkyellowstudios.localflix.model.AppError
+import com.darkyellowstudios.localflix.ui.components.userMessage
 
 @Composable
 fun ProfileScreen(
@@ -116,5 +121,23 @@ fun ProfileItem(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+@Preview
+@Composable
+private fun ProfileScreenPreview() = IndustrialCinemaTheme { ProfileScreen(SampleData.profileList, onProfileSelected = {}) }
+
+@Preview
+@Composable
+private fun ProfileScreenSessionExpiredPreview() = IndustrialCinemaTheme {
+    ProfileScreen(SampleData.profileList, onProfileSelected = {}, notice = AppError.Unauthorized().userMessage().second)
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D)
+@Composable
+private fun ProfileItemPreview() = IndustrialCinemaTheme {
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        SampleData.profileList.takeLast(2).forEach { ProfileItem(it, onClick = {}) }
     }
 }

@@ -11,7 +11,8 @@ import kotlinx.coroutines.delay
  * the loading state visible.
  */
 object SampleData {
-    private val movies = listOf(
+    /** Also used directly by Compose previews. */
+    val movieList = listOf(
         Movie("1", "Neon Horizon", 2024, "PG-13", "2h 10m", 8.4, "SCI-FI", "A journey into the neon future.", "", emptyList()),
         Movie("2", "Velocity", 2023, "R", "1h 45m", 7.9, "ACTION", "Fast cars and high stakes.", "", emptyList()),
         Movie("3", "The Corridor", 2024, "PG-13", "1h 55m", 8.1, "THRILLER", "An endless hallway of mystery.", "", emptyList()),
@@ -20,7 +21,7 @@ object SampleData {
         Movie("6", "Apex", 2023, "PG-13", "1h 50m", 8.2, "ACTION", "Survival of the fittest.", "", emptyList()),
     )
 
-    private val profiles = listOf(
+    val profileList = listOf(
         UserProfile("1", "Dad", ""),
         UserProfile("2", "Mom", ""),
         UserProfile("3", "Kids", ""),
@@ -35,12 +36,12 @@ object SampleData {
         if (username.isBlank() || password.isBlank()) throw AppError.WrongCredentials()
     }
 
-    suspend fun profiles(): List<UserProfile> = profiles.also { delay(LATENCY_MS) }
+    suspend fun profiles(): List<UserProfile> = profileList.also { delay(LATENCY_MS) }
 
-    suspend fun movies(): List<Movie> = movies.also { delay(LATENCY_MS) }
+    suspend fun movies(): List<Movie> = movieList.also { delay(LATENCY_MS) }
 
     suspend fun movie(id: String): Movie {
         delay(LATENCY_MS)
-        return movies.firstOrNull { it.id == id } ?: throw AppError.ServerError(404)
+        return movieList.firstOrNull { it.id == id } ?: throw AppError.ServerError(404)
     }
 }
